@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import dto.*;
 import lombok.RequiredArgsConstructor;
 import model.Shop;
+import org.alvesneto.shoppingapi.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import repository.ReportRepository;
@@ -60,16 +61,16 @@ public class ShopService {
         if (shop.isPresent()) {
             return ShopDTO.convert(shop.get());
         }
-        return null;
+        throw new ResourceNotFoundException("Shopping not found.");
     }
 
     public ShopDTO save(ShopDTO shopDTO) {
         if (userService
                 .getUserByCpf(shopDTO.getUserIdentifier()) == null) {
-            return null;
+            throw new ResourceNotFoundException("User not found.");
         }
         if (!validateProducts(shopDTO.getItems())) {
-            return null;
+            throw new ResourceNotFoundException("Product not found.");
         }
         shopDTO.setTotal(shopDTO.getItems()
                 .stream()

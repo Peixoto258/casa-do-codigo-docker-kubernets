@@ -1,8 +1,5 @@
 package org.alvesneto.userapi.controller;
 
-import java.nio.file.attribute.UserPrincipalNotFoundException;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.annotation.PostConstruct;
@@ -45,7 +42,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) throws UserPrincipalNotFoundException {
+    public void delete(@PathVariable Long id) {
         userService.delete(id);
     }
 

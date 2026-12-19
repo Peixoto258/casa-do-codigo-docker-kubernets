@@ -5,7 +5,10 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
+import org.alvesneto.productapi.exception.CategoryNotFoundException;
+import org.alvesneto.productapi.exception.ProductNotFoundException;
 import org.alvesneto.productapi.model.Product;
+import org.alvesneto.productapi.repository.CategoryRepository;
 import org.alvesneto.productapi.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,7 +17,9 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class ProductService {
+
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
 
     public List<ProductDTO> getAll() {
         List<Product> products = productRepository.findAll();
@@ -40,13 +45,17 @@ public class ProductService {
         if (product != null) {
             return ProductDTO.convert(product);
         }
-        return null;
+        throw new ProductNotFoundException();
     }
 
     public ProductDTO save(ProductDTO productDTO) {
-        Product product =
-                productRepository.save(Product.convert(productDTO));
-        return ProductDTO.convert(product);
+
+        if (!categoryRepository.existsById(productDTO.getCategory().getId())) {
+            throw new CategoryNotFoundException();
+        }
+
+        Product product = productRepository.save(Product.convert(productDTO));
+        return DTOConverter.convert(product);
     }
 
     public ProductDTO delete(long productId) {
@@ -55,7 +64,7 @@ public class ProductService {
             productRepository.delete(product.get());
             return ProductDTO.convert(product.get());
         } else {
-            return null;
+            throw new ProductNotFoundException();
         }
     }
 

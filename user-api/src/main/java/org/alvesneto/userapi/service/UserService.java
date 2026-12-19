@@ -2,6 +2,7 @@ package org.alvesneto.userapi.service;
 
 import lombok.RequiredArgsConstructor;
 import org.alvesneto.userapi.dto.UserDTO;
+import org.alvesneto.userapi.exception.UserNotFoundException;
 import org.alvesneto.userapi.model.User;
 import org.alvesneto.userapi.repository.UserRepository;
 import org.springframework.data.domain.Page;
@@ -27,8 +28,7 @@ public class UserService {
 
     public UserDTO findById(long userId) {
         User usuario = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found")
-                );
+                .orElseThrow(() -> new UserNotFoundException("User not found."));
         return UserDTO.convert(usuario);
     }
     public UserDTO save(UserDTO userDTO) {
@@ -37,16 +37,17 @@ public class UserService {
         return UserDTO.convert(user);
     }
     public UserDTO delete(long userId) {
-        User user = userRepository.findById(userId).orElseThrow(RuntimeException::new);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found."));
         userRepository.delete(user);
         return UserDTO.convert(user);
     }
     public UserDTO findByCpf(String cpf) {
         User user = userRepository.findByCpf(cpf);
-        if (user != null) {
-            return UserDTO.convert(user);
+        if (user == null) {
+            throw new UserNotFoundException("User not found.");
         }
-        return null;
+        return UserDTO.convert(user);
     }
     public List<UserDTO> queryByName(String name) {
         List<User> usuarios = userRepository.queryByNomeLike(name);
@@ -58,8 +59,8 @@ public class UserService {
 
     public UserDTO editUser(Long userId, UserDTO userDTO) {
         User user = userRepository
-                .findById(userId).orElseThrow(() -> new RuntimeException(
-                ));
+                .findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found."));
         if (userDTO.getEmail() != null &&
                 !user.getEmail().equals(userDTO.getEmail())) {
             user.setEmail(userDTO.getEmail());
